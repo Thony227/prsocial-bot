@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- BULLE FLOTTANTE -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <queries>
@@ -28,6 +29,7 @@
 
         <activity android:name=".SettingsActivity" />
 
+        <!-- Le service d'automatisation -->
         <service
             android:name=".BotAccessibilityService"
             android:exported="true"
@@ -39,5 +41,10 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+
+        <!-- Le service de la bulle flottante -->
+        <service
+            android:name=".FloatingWindowService"
+            android:exported="false" />
     </application>
 </manifest>
