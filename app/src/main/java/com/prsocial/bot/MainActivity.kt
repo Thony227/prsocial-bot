@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
+        // Sauvegarde de la vitesse
         speedBar.progress = prefs.getInt("speed", 1)
         speedBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -50,11 +51,13 @@ class MainActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
+        // Clic sur la carte orange
         cardAuth.setOnClickListener {
             logView.append("> Redirection vers les paramètres...\n")
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
 
+        // Clic sur Démarrer
         startBtn.setOnClickListener {
             val service = BotAccessibilityService.instance
             if (service == null) {
