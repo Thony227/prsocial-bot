@@ -1,45 +1,63 @@
 package com.prsocial.bot
 
-import android.annotation.SuppressLint
-import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 
-class MainActivity : Activity() {
-    @SuppressLint("SetJavaScriptEnabled")
+class MainActivity : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val urlInput = findViewById<EditText>(R.id.urlInput)
+        val authBtn = findViewById<Button>(R.id.authBtn)
         val startBtn = findViewById<Button>(R.id.startBtn)
         val logView = findViewById<TextView>(R.id.logView)
-        val webView = findViewById<WebView>(R.id.webView)
+        val urlInput = findViewById<EditText>(R.id.urlInput)
+        val speedBar = findViewById<SeekBar>(R.id.speedBar)
+        val speedText = findViewById<TextView>(R.id.speedText)
 
-        // Configuration du navigateur intégré
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.webViewClient = WebViewClient()
+        // Gérer la vitesse (1 = Lent, 2 = Normal, 3 = Rapide)
+        speedBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                val vitesses = arrayOf("Lente", "Normale", "Rapide")
+                speedText.text = "Vitesse d'action : ${vitesses[progress]}"
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
 
-        var isRunning = false
+        // Bouton pour ouvrir les paramètres d'accessibilité
+        authBtn.setOnClickListener {
+            logView.append("Redirection vers les paramètres...\n")
+            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            startActivity(intent)
+            Toast.makeText(this, "Cherchez 'PRSocial Bot' et activez-le !", Toast.LENGTH_LONG).show()
+        }
 
+        // Bouton Démarrer
         startBtn.setOnClickListener {
-            if (!isRunning) {
-                val url = urlInput.text.toString()
-                logView.append("\nLancement du bot sur : $url\n")
-                webView.loadUrl(url)
-                startBtn.text = "Arrêter le Bot"
-                isRunning = true
-                Toast.makeText(this, "Bot démarré !", Toast.LENGTH_SHORT).show()
+            val service = BotAccessibilityService.instance
+            if (service == null) {
+                logView.append("❌ ERREUR : L'automatisation n'est pas autorisée !\nClique sur le bouton orange.\n")
+                Toast.makeText(this, "Autorise d'abord l'automatisation !", Toast.LENGTH_SHORT).show()
             } else {
-                logView.append("Arrêt du bot.\n")
-                startBtn.text = "Démarrer le Bot"
-                isRunning = false
+                if (startBtn.text == "2. Démarrer le Bot") {
+                    logView.append("✅ Bot démarré !\nURL : ${urlInput.text}\n")
+                    startBtn.text = "Arrêter le Bot"
+                    startBtn.setBackgroundColor(0xFFF44336.toInt()) // Rouge
+                } else {
+                    logView.append("🛑 Bot arrêté.\n")
+                    startBtn.text = "2. Démarrer le Bot"
+                    startBtn.setBackgroundColor(0xFF4CAF50.toInt()) // Vert
+                }
             }
         }
     }
