@@ -1,39 +1,46 @@
 package com.prsocial.bot
 
+import android.annotation.SuppressLint
 import android.app.Activity
-import android.graphics.Color
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.LinearLayout
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
 
 class MainActivity : Activity() {
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
 
-        val titre = TextView(this).apply {
-            text = "PR.Social Bot"
-            textSize = 28f
-            setTextColor(Color.BLACK)
-            gravity = Gravity.CENTER
+        val urlInput = findViewById<EditText>(R.id.urlInput)
+        val startBtn = findViewById<Button>(R.id.startBtn)
+        val logView = findViewById<TextView>(R.id.logView)
+        val webView = findViewById<WebView>(R.id.webView)
+
+        // Configuration du navigateur intégré
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.webViewClient = WebViewClient()
+
+        var isRunning = false
+
+        startBtn.setOnClickListener {
+            if (!isRunning) {
+                val url = urlInput.text.toString()
+                logView.append("\nLancement du bot sur : $url\n")
+                webView.loadUrl(url)
+                startBtn.text = "Arrêter le Bot"
+                isRunning = true
+                Toast.makeText(this, "Bot démarré !", Toast.LENGTH_SHORT).show()
+            } else {
+                logView.append("Arrêt du bot.\n")
+                startBtn.text = "Démarrer le Bot"
+                isRunning = false
+            }
         }
-
-        val statut = TextView(this).apply {
-            text = "Build OK ✅\n\nPrêt pour la Phase 2"
-            textSize = 20f
-            setTextColor(Color.rgb(0, 130, 0))
-            gravity = Gravity.CENTER
-            setPadding(0, 60, 0, 0)
-        }
-
-        val racine = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
-            setPadding(60, 300, 60, 60)
-            addView(titre)
-            addView(statut)
-        }
-
-        setContentView(racine)
     }
 }
