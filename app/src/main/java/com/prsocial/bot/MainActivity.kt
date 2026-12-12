@@ -6,8 +6,13 @@ import android.os.Bundle
 import android.provider.Settings
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.card.MaterialCardView
 
 class MainActivity : AppCompatActivity() {
+
+    private lateinit var logView: TextView
+    private lateinit var startBtn: Button
+    private var isRunning = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -15,15 +20,29 @@ class MainActivity : AppCompatActivity() {
 
         val prefs = getSharedPreferences("bot_prefs", Context.MODE_PRIVATE)
         
-        val cardAuth = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardAuth)
+        val cardAuth = findViewById<MaterialCardView>(R.id.cardAuth)
         val settingsBtn = findViewById<Button>(R.id.settingsBtn)
         val startBtn = findViewById<Button>(R.id.startBtn)
-        val logView = findViewById<TextView>(R.id.logView)
+        logView = findViewById(R.id.logView)
         val urlInput = findViewById<EditText>(R.id.urlInput)
         val speedBar = findViewById<SeekBar>(R.id.speedBar)
         val speedText = findViewById<TextView>(R.id.speedText)
+        val browserSpinner = findViewById<Spinner>(R.id.browserSpinner)
 
-        // Vitesse
+        // Configuration du Spinner de navigateur
+        val browsers = arrayOf("Chrome", "Firefox", "UC Browser", "Navigateur par défaut")
+        val packages = arrayOf("com.android.chrome", "org.mozilla.firefox", "com.UCMobile.intl", "")
+        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, browsers)
+        browserSpinner.adapter = adapter
+        browserSpinner.setSelection(prefs.getInt("browserIndex", 0))
+
+        browserSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+                prefs.edit().putInt("browserIndex", position).apply()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
         speedBar.progress = prefs.getInt("speed", 1)
         updateSpeedText(speedText, speedBar.progress)
         speedBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -35,42 +54,45 @@ class MainActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // Bouton Paramètres
         settingsBtn.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
 
-        // Bouton Autorisation
         cardAuth.setOnClickListener {
             logView.append("> Redirection vers les paramètres...\n")
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            Toast.makeText(this, "Cherchez 'PR.Social Bot' et activez-le !", Toast.LENGTH_LONG).show()
         }
 
-        // Bouton Démarrer
         startBtn.setOnClickListener {
             val service = BotAccessibilityService.instance
             if (service == null) {
-                logView.append("❌ ERREUR : L'automatisation n'est pas autorisée !\n")
-                Toast.makeText(this, "Autorise d'abord l'automatisation (Bouton orange) !", Toast.LENGTH_SHORT).show()
+                logView.append("❌ ERREUR : Autorise l'automatisation d'abord !\n")
+                Toast.makeText(this, "Active le bouton orange d'abord !", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            if (!isRunning) {
+                isRunning = true
+                startBtn.text = "🛑 ARRÊTER LE BOT"
+                startBtn.setBackgroundColor(0xFFFF3B30.toInt())
+                logView.append("✅ Bot démarré !\n")
+                
+                // Démarrer le service avec l'URL et le package du navigateur choisi
+                val browserPkg = packages[browserSpinner.selectedItemPosition]
+                service.startBot(urlInput.text.toString(), browserPkg)
+                
             } else {
-                if (startBtn.text.contains("DÉMARRER")) {
-                    logView.append("✅ Bot démarré !\n> URL : ${urlInput.text}\n")
-                    startBtn.text = "🛑 ARRÊTER LE BOT"
-                    startBtn.setBackgroundColor(0xFFF44336.toInt()) // Rouge
-                    service.startBot(urlInput.text.toString()) // LANCE LE VRAI BOT
-                } else {
-                    logView.append("🛑 Bot arrêté.\n")
-                    startBtn.text = "▶ 2. DÉMARRER LE BOT"
-                    startBtn.setBackgroundColor(0xFF00C853.toInt()) // Vert
-                    service.stopBot()
-                }
+                isRunning = false
+                startBtn.text = "▶ LANCER LE BOT"
+                startBtn.setBackgroundColor(0xFF00FF66.toInt())
+                logView.append("🛑 Bot arrêté.\n")
+                service.stopBot()
             }
         }
     }
 
     private fun updateSpeedText(textView: TextView, progress: Int) {
-        val vitesses = arrayOf("Lente", "Normale (1x)", "Rapide", "Turbo")
-        textView.text = "Vitesse d'action : ${vitesses[progress]}"
+        val vitesses = arrayOf("Lente", "Normale", "Rapide", "Turbo")
+        textView.text = "Vitesse : ${vitesses[progress]}"
     }
 }
