@@ -24,10 +24,12 @@ class MainActivity : AppCompatActivity() {
         val startBtn = findViewById<Button>(R.id.startBtn)
         logView = findViewById(R.id.logView)
         val urlInput = findViewById<EditText>(R.id.urlInput)
-        val speedBar = findViewById<SeekBar>(R.id.speedBar)
         val browserSpinner = findViewById<Spinner>(R.id.browserSpinner)
+        
+        // Le bouton ⚙️ en haut à droite (si tu l'as mis en TextView, utilise findViewById<TextView>)
+        val settingsBtn = findViewById<TextView>(R.id.settingsBtn)
 
-        // Configuration du Spinner (Navigateur)
+        // Configuration du Spinner
         val browsers = arrayOf("Chrome", "Firefox", "UC Browser", "Défaut")
         val packages = arrayOf("com.android.chrome", "org.mozilla.firefox", "com.UCMobile.intl", "")
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, browsers)
@@ -41,23 +43,18 @@ class MainActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        // Sauvegarde de la vitesse
-        speedBar.progress = prefs.getInt("speed", 1)
-        speedBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                prefs.edit().putInt("speed", progress).apply()
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-        })
+        // Ouvrir les paramètres
+        settingsBtn.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
 
-        // Clic sur la carte orange
+        // Ouvrir l'autorisation
         cardAuth.setOnClickListener {
             logView.append("> Redirection vers les paramètres...\n")
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
 
-        // Clic sur Démarrer
+        // Démarrer / Arrêter
         startBtn.setOnClickListener {
             val service = BotAccessibilityService.instance
             if (service == null) {
@@ -69,16 +66,16 @@ class MainActivity : AppCompatActivity() {
             if (!isRunning) {
                 isRunning = true
                 startBtn.text = "🛑 ARRÊTER LE BOT"
-                startBtn.setBackgroundColor(0xFFEF4444.toInt()) // Rouge
+                startBtn.setBackgroundColor(0xFFEF4444.toInt())
                 logView.append("✅ Bot démarré !\n")
                 
                 val browserPkg = packages[browserSpinner.selectedItemPosition]
-                service.startBot(urlInput.text.toString(), browserPkg)
+                service.startBot(urlInput.text.toString(), browserPkg, logView)
                 
             } else {
                 isRunning = false
                 startBtn.text = "▶ 2. DÉMARRER LE BOT"
-                startBtn.setBackgroundColor(0xFF22C55E.toInt()) // Vert
+                startBtn.setBackgroundColor(0xFF22C55E.toInt())
                 logView.append("🛑 Bot arrêté.\n")
                 service.stopBot()
             }
