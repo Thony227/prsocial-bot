@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PRSocial Bot</string>
+    <string name="accessibility_desc">Autorise PRSocial Bot a lire l ecran et cliquer sur les boutons dans Instagram et Chrome.</string>
+</resources>
