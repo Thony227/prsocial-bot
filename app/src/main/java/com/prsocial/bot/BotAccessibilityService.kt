@@ -26,8 +26,7 @@ class BotAccessibilityService : AccessibilityService() {
 
     fun startBot(url: String) {
         isRunning = true
-        // Ici, on ouvrira le navigateur ou l'appli pr.social dans le futur.
-        // Pour l'instant, on simule l'ouverture d'Instagram pour prouver que ça marche.
+        // Ouvre l'application Instagram
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.instagram.com/"))
         intent.setPackage("com.instagram.android")
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -37,12 +36,12 @@ class BotAccessibilityService : AccessibilityService() {
             Toast.makeText(this, "Instagram n'est pas installé", Toast.LENGTH_SHORT).show()
         }
         
-        // Simulation d'une boucle de bot (Phase 4 arrivera plus tard)
+        // Simulation d'une action après 5 secondes
         handler.postDelayed({
             if (isRunning) {
                 trouverEtCliquerSurSuivre()
             }
-        }, 5000) // Attend 5 secondes que l'appli s'ouvre
+        }, 5000) 
     }
 
     fun stopBot() {
@@ -54,7 +53,7 @@ class BotAccessibilityService : AccessibilityService() {
         if (!isRunning) return
         val root = rootInActiveWindow ?: return
         
-        // Recherche du bouton "Suivre" (très basique pour l'instant)
+        // Recherche le bouton "Suivre"
         val boutons = root.findAccessibilityNodeInfosByText("Suivre")
         if (boutons.isNotEmpty()) {
             val btn = boutons[0]
@@ -71,7 +70,6 @@ class BotAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // On écoute les changements d'écran
     }
 
     override fun onInterrupt() {
