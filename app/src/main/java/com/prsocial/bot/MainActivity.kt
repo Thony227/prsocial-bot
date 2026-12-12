@@ -11,7 +11,6 @@ import com.google.android.material.card.MaterialCardView
 class MainActivity : AppCompatActivity() {
 
     private lateinit var logView: TextView
-    private lateinit var startBtn: Button
     private var isRunning = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,7 +25,7 @@ class MainActivity : AppCompatActivity() {
         val urlInput = findViewById<EditText>(R.id.urlInput)
         val browserSpinner = findViewById<Spinner>(R.id.browserSpinner)
         
-        // Le bouton ⚙️ en haut à droite (si tu l'as mis en TextView, utilise findViewById<TextView>)
+        // On récupère le TextView de l'engrenage
         val settingsBtn = findViewById<TextView>(R.id.settingsBtn)
 
         // Configuration du Spinner
