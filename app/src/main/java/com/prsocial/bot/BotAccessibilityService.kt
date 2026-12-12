@@ -1,13 +1,16 @@
 package com.prsocial.bot
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.TextView
 import android.widget.Toast
+import kotlin.random.Random
 
 class BotAccessibilityService : AccessibilityService() {
 
@@ -18,10 +21,11 @@ class BotAccessibilityService : AccessibilityService() {
     private var isRunning = false
     private var currentUrl = ""
     private var browserPackage = ""
+    private var logView: TextView? = null
     private val handler = Handler(Looper.getMainLooper())
     
-    // États du bot : 0=Pr.social, 1=Instagram, 2=Retour à Pr.social
     private var etat = 0 
+    private var actionsFaites = 0
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -29,13 +33,14 @@ class BotAccessibilityService : AccessibilityService() {
         Toast.makeText(this, "Robot d'automatisation ACTIVÉ !", Toast.LENGTH_LONG).show()
     }
 
-    fun startBot(url: String, browserPkg: String) {
+    fun startBot(url: String, browserPkg: String, log: TextView) {
         isRunning = true
         currentUrl = url
         browserPackage = browserPkg
+        logView = log
         etat = 0
-        
-        // Ouvre le navigateur sur pr.social
+        actionsFaites = 0
+        logMessage("> Initialisation du robot...")
         ouvrirNavigateur(currentUrl)
     }
 
@@ -44,83 +49,107 @@ class BotAccessibilityService : AccessibilityService() {
         handler.removeCallbacksAndMessages(null)
     }
 
+    private fun logMessage(msg: String) {
+        handler.post { logView?.append("$msg\n") }
+    }
+
     private fun ouvrirNavigateur(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        if (browserPackage.isNotEmpty()) {
-            intent.setPackage(browserPackage)
-        }
+        if (browserPackage.isNotEmpty()) intent.setPackage(browserPackage)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         try {
             startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(this, "Navigateur introuvable. Ouvre pr.social manuellement.", Toast.LENGTH_LONG).show()
+            logMessage("❌ Navigateur introuvable.")
         }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (!isRunning || event == null) return
-
         val root = rootInActiveWindow ?: return
         val pkg = event.packageName?.toString() ?: ""
 
-        // ÉTAPE 1 : On est sur le navigateur (pr.social)
+        // --- SUR LE NAVIGATEUR (PR.SOCIAL) ---
         if (pkg != "com.instagram.android") {
             if (etat == 0) {
-                // On cherche une tâche à cliquer
-                val taskNode = chercherNoeud(root, "Suivre", "Liker", "Instagram")
+                // Chercher une tâche
+                val taskNode = chercherNoeud(root, "Suivre", "Liker", "Instagram", "Tâche")
                 if (taskNode != null) {
-                    taskNode.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    logMessage("> Tâche trouvée, ouverture...")
+                    cliquerSurNoeud(taskNode)
                     etat = 1
-                    Toast.makeText(this, "Tâche cliquée ! Attente de la popup...", Toast.LENGTH_SHORT).show()
                     
-                    // Attend que la popup s'ouvre, puis cherche le lien Instagram
+                    // Attendre la popup et chercher le bouton Commencer
                     handler.postDelayed({
                         val popupRoot = rootInActiveWindow
-                        val linkNode = chercherNoeud(popupRoot, "instagram.com")
-                        if (linkNode != null) {
-                            val url = linkNode.text?.toString() ?: ""
-                            ouvrirInstagram(url)
-                        } else {
-                            // Parfois le bouton "Commencer" est là
-                            val commencer = chercherNoeud(popupRoot, "Commencer")
-                            commencer?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                        val commencerNode = chercherNoeud(popupRoot, "Commencer", "Continuer")
+                        if (commencerNode != null) {
+                            logMessage("> Clic sur Commencer...")
+                            cliquerSurNoeud(commencerNode)
                         }
-                    }, 3000)
+                        
+                        // Chercher le lien Instagram dans la popup
+                        handler.postDelayed({
+                            val linkNode = chercherNoeud(rootInActiveWindow, "instagram.com")
+                            if (linkNode != null && linkNode.text != null) {
+                                ouvrirInstagram(linkNode.text.toString())
+                            } else {
+                                logMessage("❌ Lien introuvable. Tâche suivante.")
+                                etat = 0
+                            }
+                        }, 2000)
+                    }, 2000)
+                } else {
+                    // Pas de tâche visible, on recharge après une pause
+                    val pause = Random.nextInt(5, 10)
+                    logMessage("> Aucune tâche. Nouvelle tentative dans ${pause}s...")
+                    handler.postDelayed({ ouvrirNavigateur(currentUrl) }, pause * 1000L)
                 }
             } else if (etat == 2) {
-                // On est revenu sur pr.social, on valide la tâche
-                val verifierNode = chercherNoeud(root, "Vérifier")
+                // Validation de la tâche
+                val verifierNode = chercherNoeud(root, "Vérifier", "Valider")
                 if (verifierNode != null) {
-                    verifierNode.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                    Toast.makeText(this, "Tâche validée !", Toast.LENGTH_SHORT).show()
-                    etat = 0 // Repart à zéro pour la tâche suivante
+                    logMessage("> Tâche validée !")
+                    cliquerSurNoeud(verifierNode)
+                    actionsFaites++
                     
-                    // Recharge la page pour avoir des tâches fraîches
-                    handler.postDelayed({ ouvrirNavigateur(currentUrl) }, 3000)
+                    // Pause entre les tâches
+                    val prefs = getSharedPreferences("bot_prefs", Context.MODE_PRIVATE)
+                    val pMin = prefs.getInt("pauseMin", 15)
+                    val pMax = prefs.getInt("pauseMax", 30)
+                    val pause = Random.nextInt(pMin, pMax)
+                    
+                    logMessage("> Pause de ${pause}s avant la prochaine...")
+                    etat = 0 
+                    handler.postDelayed({ ouvrirNavigateur(currentUrl) }, pause * 1000L)
+                } else {
+                    // Si on ne trouve pas Vérifier, on recharge
+                    handler.postDelayed({ ouvrirNavigateur(currentUrl) }, 5000)
                 }
             }
         }
 
-        // ÉTAPE 2 : On est sur Instagram
+        // --- SUR INSTAGRAM ---
         if (pkg == "com.instagram.android" && etat == 1) {
             handler.postDelayed({
-                val suivreNode = chercherNoeud(rootInActiveWindow, "Suivre", "Follow")
-                val aimerNode = chercherNoeud(rootInActiveWindow, "J'aime", "Like")
+                val rootInsta = rootInActiveWindow
+                val suivreNode = chercherNoeud(rootInsta, "Suivre", "Follow")
+                val aimerNode = chercherNoeud(rootInsta, "J'aime", "Like")
                 
                 if (suivreNode != null) {
+                    logMessage("> Clic sur Suivre...")
                     cliquerSurNoeud(suivreNode)
-                    Toast.makeText(this, "Action 'Suivre' effectuée !", Toast.LENGTH_SHORT).show()
                 } else if (aimerNode != null) {
+                    logMessage("> Clic sur J'aime...")
                     cliquerSurNoeud(aimerNode)
-                    Toast.makeText(this, "Action 'J'aime' effectuée !", Toast.LENGTH_SHORT).show()
                 }
 
-                // Retourner sur le navigateur
+                // Retour au navigateur
                 handler.postDelayed({
                     etat = 2
                     ouvrirNavigateur(currentUrl)
                 }, 3000)
-            }, 4000) // Laisse 4 secondes à Instagram pour charger
+            }, 4000)
         }
     }
 
@@ -131,11 +160,11 @@ class BotAccessibilityService : AccessibilityService() {
         try {
             startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(this, "Instagram n'est pas installé", Toast.LENGTH_SHORT).show()
+            logMessage("❌ Instagram non installé.")
+            etat = 0
         }
     }
 
-    // Cherche un nœud contenant l'un des textes
     private fun chercherNoeud(root: AccessibilityNodeInfo?, vararg textes: String): AccessibilityNodeInfo? {
         if (root == null) return null
         for (texte in textes) {
@@ -149,9 +178,8 @@ class BotAccessibilityService : AccessibilityService() {
         return null
     }
 
-    // Remonte les parents pour trouver un élément cliquable
     private fun cliquerSurNoeud(node: AccessibilityNodeInfo) {
-        var current = node
+        var current: AccessibilityNodeInfo? = node
         while (current != null && !current.isClickable) {
             current = current.parent
         }
