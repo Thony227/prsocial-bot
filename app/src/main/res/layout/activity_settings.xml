@@ -13,29 +13,26 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="⚙️ Paramètres Avancés"
+            android:text="⚙️ Paramètres du Bot"
             android:textColor="@color/text_white"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:textStyle="bold"
-            android:layout_marginBottom="16dp"/>
+            android:layout_marginBottom="24dp"/>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Limite d'actions par heure (défaut: 150)" android:textColor="@color/text_gray"/>
-        <EditText android:id="@+id/setMaxActions" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="@color/text_white" android:text="150"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Limite d'actions par heure (ex: 150)" android:textColor="@color/text_gray"/>
+        <EditText android:id="@+id/setMaxActions" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="@color/text_white" android:backgroundTint="@color/green_bot" android:text="150"/>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pause minimum entre tâches (secondes)" android:textColor="@color/text_gray" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/setPauseMin" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="@color/text_white" android:text="15"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pause minimum entre 2 tâches (secondes)" android:textColor="@color/text_gray" android:layout_marginTop="16dp"/>
+        <EditText android:id="@+id/setPauseMin" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="@color/text_white" android:backgroundTint="@color/green_bot" android:text="15"/>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pause maximum entre tâches (secondes)" android:textColor="@color/text_gray" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/setPauseMax" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="@color/text_white" android:text="30"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pause maximum entre 2 tâches (secondes)" android:textColor="@color/text_gray" android:layout_marginTop="16dp"/>
+        <EditText android:id="@+id/setPauseMax" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="@color/text_white" android:backgroundTint="@color/green_bot" android:text="30"/>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mémoire des tâches (heures)" android:textColor="@color/text_gray" android:layout_marginTop="8dp"/>
-        <EditText android:id="@+id/setMemory" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:textColor="@color/text_white" android:text="6"/>
-
-        <Switch android:id="@+id/setProofs" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Prendre des captures d'écran (Preuves)" android:textColor="@color/text_white" android:layout_marginTop="16dp" android:checked="true"/>
+        <Switch android:id="@+id/setProofs" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Prendre des captures d'écran (Preuves)" android:textColor="@color/text_white" android:layout_marginTop="24dp" android:checked="true"/>
 
         <Switch android:id="@+id/setAcceptLike" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Accepter les likes non confirmés" android:textColor="@color/text_white" android:layout_marginTop="8dp"/>
 
-        <Button android:id="@+id/saveSettingsBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="💾 Enregistrer les paramètres" android:backgroundTint="@color/green_bot" android:layout_marginTop="24dp"/>
+        <Button android:id="@+id/saveSettingsBtn" android:layout_width="match_parent" android:layout_height="56dp" android:text="💾 Enregistrer" android:backgroundTint="@color/green_bot" android:textColor="#000000" android:textStyle="bold" android:layout_marginTop="32dp" app:cornerRadius="12dp" xmlns:app="http://schemas.android.com/apk/res-auto"/>
 
     </LinearLayout>
 </ScrollView>
