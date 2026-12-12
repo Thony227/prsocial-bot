@@ -3,43 +3,80 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="#F5F5F5">
 
-    <EditText
-        android:id="@+id/urlInput"
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="URL de pr.social"
-        android:text="https://pr.social/tasks?net=instagram" />
+        android:text="PR.Social Bot"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#000000"
+        android:gravity="center"
+        android:layout_marginBottom="16dp"/>
 
+    <!-- Bouton d'autorisation -->
+    <Button
+        android:id="@+id/authBtn"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="1. Autoriser l'automatisation"
+        android:backgroundTint="#FF9800"
+        android:textColor="#FFFFFF"/>
+
+    <!-- Champ URL -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/urlInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="https://pr.social/tasks?net=instagram" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Paramètres (Vitesse) -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Vitesse d'action : Normale"
+        android:id="@+id/speedText"
+        android:layout_marginTop="8dp"/>
+    <SeekBar
+        android:id="@+id/speedBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:max="2"
+        android:progress="1" />
+
+    <!-- Bouton Démarrer -->
     <Button
         android:id="@+id/startBtn"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Démarrer le Bot" />
+        android:layout_marginTop="16dp"
+        android:text="2. Démarrer le Bot"
+        android:backgroundTint="#4CAF50"
+        android:textColor="#FFFFFF"/>
 
+    <!-- Les logs -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="120dp"
-        android:layout_marginTop="8dp"
-        android:background="#1E1E1E">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp"
+        android:background="#212121"
+        android:padding="8dp">
         <TextView
             android:id="@+id/logView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:padding="8dp"
-            android:text="Logs en attente..."
             android:textColor="#00FF00"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:text="En attente d'autorisation...\n" />
     </ScrollView>
-
-    <WebView
-        android:id="@+id/webView"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1" />
 
 </LinearLayout>
