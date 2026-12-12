@@ -3,9 +3,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- On déclare que notre appli peut voir d'autres applis (Instagram/Chrome) -->
     <queries>
         <package android:name="com.instagram.android" />
         <package android:name="com.android.chrome" />
@@ -13,7 +11,8 @@
 
     <application
         android:allowBackup="false"
-        android:label="PRSocial Bot"
+        android:label="PR.Social Bot"
+        android:icon="@drawable/ic_leaf"
         android:theme="@style/Theme.Material3.DayNight.NoActionBar"
         android:usesCleartextTraffic="true">
 
@@ -27,7 +26,8 @@
             </intent-filter>
         </activity>
 
-        <!-- Le Service qui va automatiser Instagram -->
+        <activity android:name=".SettingsActivity" />
+
         <service
             android:name=".BotAccessibilityService"
             android:exported="true"
